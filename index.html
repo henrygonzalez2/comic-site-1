@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010"><meta name="description" content="Halftone — independent comics, read vertically.">
+  <title>halftone — Independent Comics</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="#home" aria-label="halftone home">halftone</a>
+    <div class="top-actions"><span class="edition">INDEPENDENT COMICS</span><button id="manageBtn" class="text-button" hidden>Manage library <span>↗</span></button></div>
+  </header>
+  <main>
+    <section id="homeView" class="view home-view">
+      <div class="intro"><p class="intro-copy">comics to read in front of the fireplace</p></div>
+      <div class="section-heading"><h2>independent comics</h2><span id="comicCount" class="muted"></span></div>
+      <div id="comicGrid" class="comic-grid"></div>
+      <footer class="site-footer"><span>HALFTONE / INDEPENDENT COMICS</span><span>A PERSONAL COMIC ARCHIVE.</span></footer>
+    </section>
+    <section id="chapterView" class="view chapter-view" hidden>
+      <div class="chapter-head"><button id="chapterBackBtn" class="text-button">← All comics</button><p class="eyebrow">SELECT A CHAPTER</p><h1 id="chapterComicTitle">Comic title</h1><p id="chapterComicDescription" class="intro-copy"></p></div>
+      <div id="chapterList" class="chapter-list"></div>
+    </section>
+    <section id="readerView" class="view reader-view" hidden>
+      <div class="reader-toolbar"><button id="backBtn" class="text-button">← All comics</button><div><span id="readerTitle" class="reader-title"></span><span id="readerPageCount" class="muted"></span><select id="readerChapterSelect" class="reader-chapter-select" aria-label="Select chapter" hidden></select></div><a href="#top" class="text-button">↑ Top</a></div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <div id="readerPages" class="reader-pages"></div>
+      <div class="reader-end"><p>END OF THIS COMIC</p><button id="endBackBtn" class="outline-button">Back to the library</button></div>
+    </section>
+    <section id="adminView" class="view admin-view" hidden>
+      <div class="admin-head"><div><p class="eyebrow">CREATOR WORKSPACE</p><h1>Library <em>control.</em></h1><p class="intro-copy">Choose what readers can see. Unpublished comics stay in your collection.</p></div><div class="admin-head-actions"><button id="signOutBtn" class="text-button">Sign out</button><button id="closeAdminBtn" class="text-button">← Back to site</button></div></div>
+      <div class="notice"><strong>Administrator workspace</strong><span>You are signed in with the authorized Supabase administrator account. Changes made through the connected API are shared with readers. Local backup tools remain available for offline editions.</span></div>
+      <div class="admin-actions"><h2>Your stories</h2><div><button id="exportBtn" class="outline-button">Export library</button><label class="outline-button file-label">Import backup<input id="importInput" type="file" accept="application/json"></label></div></div>
+      <div id="adminList" class="admin-list"></div>
+      <section id="editorPanel" class="editor-panel" hidden>
+        <div class="editor-heading"><div><p class="eyebrow">STORY EDITOR</p><h2 id="editorTitle">Edit story</h2><p class="muted">Update the public title, description, cover thumbnail, and comic pages.</p></div><button id="closeEditorBtn" class="text-button">Close editor ×</button></div>
+        <form id="storyDetailsForm" class="story-details-form">
+          <label>Story title<input id="editTitle" required maxlength="70"></label>
+          <label>Short description<textarea id="editDescription" rows="3" maxlength="240"></textarea></label>
+          <label class="upload-box">Change story thumbnail<input id="editCover" type="file" accept="image/*"><span id="coverSummary">No new thumbnail selected</span></label>
+          <p class="muted">The thumbnail is cropped to a square on the library page. Your original comic pages are not changed.</p>
+          <button class="solid-button" type="submit">Save story details</button>
+        </form>
+        <label class="outline-button editor-upload">＋ Add page images<input id="editorAddPages" type="file" accept="image/*" multiple></label>
+        <div id="editorPages" class="editor-pages"></div>
+      </section>
+      <section id="remoteEditorPanel" class="editor-panel" hidden>
+        <div class="editor-heading"><div><p class="eyebrow">SHARED STORY EDITOR</p><h2 id="remoteEditorTitle">Edit comic</h2><p class="muted">These changes update the shared comic catalog.</p></div><button id="remoteEditorClose" class="text-button" type="button">Close editor ×</button></div>
+        <form id="remoteStoryForm" class="story-details-form">
+          <label>Story title<input id="remoteTitle" required maxlength="100"></label>
+          <label>Short description<textarea id="remoteDescription" rows="3" maxlength="500"></textarea></label>
+          <label class="upload-box">Replace square thumbnail<input id="remoteCover" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><span id="remoteCoverSummary">No new thumbnail selected</span></label>
+          <div class="remote-cover-tools">
+            <div class="remote-cover-preview"><img id="remoteCoverPreview" alt="Current comic thumbnail"></div>
+            <div class="cover-crop-controls"><label>Horizontal crop <output id="coverXValue">50%</output><input id="coverCropX" type="range" min="0" max="100" value="50"></label><label>Vertical crop <output id="coverYValue">50%</output><input id="coverCropY" type="range" min="0" max="100" value="50"></label></div>
+          </div>
+          <p class="muted">The uploaded image is stored in your Cloudflare R2 comic-media bucket. The public library uses a square crop.</p>
+          <button class="solid-button" type="submit">Save shared comic details</button>
+        </form>
+      </section>
+      <section id="sharedComicCreate" class="editor-panel shared-create-panel" hidden></section>
+      <section id="chapterManagerPanel" class="editor-panel chapter-manager-panel" hidden></section>
+      <div class="add-panel"><div><p class="eyebrow">GROW THE ARCHIVE</p><h2>Add a story</h2><p class="muted">Select page images in reading order. JPG, PNG, or WebP.</p></div>
+        <form id="addComicForm" class="add-form"><label>Story title<input id="newTitle" required maxlength="70" placeholder="e.g. The Second Story"></label><label>Short description<input id="newDescription" maxlength="140" placeholder="A short note for the library"></label><label class="upload-box">Choose page images<input id="newPages" type="file" accept="image/*" multiple required><span id="fileSummary">No pages selected</span></label><label class="check-label"><input id="newPublished" type="checkbox" checked> Publish immediately</label><button class="solid-button" type="submit">Add story to library ↗</button></form>
+      </div>
+      <p class="admin-footnote">Shared publishing is protected by Supabase sign-in, the Cloudflare Worker administrator check, and Supabase Row Level Security.</p>
+    </section>
+  </main>
+  <div id="creatorLogin" class="login-backdrop" hidden>
+    <form id="creatorLoginForm" class="login-card">
+      <p class="eyebrow">PRIVATE CREATOR ACCESS</p><h2>Sign in</h2><p class="muted">Administrator access is restricted to the site owner.</p>
+      <label>Email<input id="creatorEmail" type="email" autocomplete="username" required></label>
+      <label>Password<input id="creatorPassword" type="password" autocomplete="current-password" required></label>
+      <p id="creatorLoginError" class="login-error" role="alert"></p>
+      <div class="login-actions"><button id="creatorLoginCancel" class="outline-button" type="button">Cancel</button><button class="solid-button" type="submit">Sign in</button></div>
+    </form>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="admin_manager.js"></script>
+</body></html>
